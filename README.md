@@ -177,9 +177,9 @@ cd "Anshuman Sahu"
    npm install
    ```
 
-3. Configure environment variables in `Frontend/.env`:
+3. Configure environment variables in `Frontend/.env.development` (already set for local dev):
    ```env
-   VITE_API_BASE_URL=http://localhost:5000/api/v1
+   VITE_API_BASE_URL=http://localhost:5000
    ```
 
 4. Start the frontend development server:

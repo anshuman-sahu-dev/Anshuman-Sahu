@@ -4,34 +4,40 @@ const path = require('path');
 // Load environment variables from .env file
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const normalizeOrigin = (url = '') => url.trim().replace(/\/+$/, '');
+
+const smtpPort = Number(process.env.SMTP_PORT) || 587;
+const smtpUser = (process.env.SMTP_USER || '').trim();
+const smtpPass = (process.env.SMTP_PASS || '').trim();
+
 const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
-  
+
   // CORS Configuration
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: normalizeOrigin(process.env.CLIENT_URL || 'http://localhost:5173'),
   additionalAllowedOrigins: (process.env.ADDITIONAL_ALLOWED_ORIGINS || '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map(normalizeOrigin)
     .filter(Boolean),
 
   // MongoDB Connectivity
   mongodbUri:
-    process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/portfolio_dev',
+    (process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/portfolio_dev').trim(),
 
   // Nodemailer / SMTP
   smtp: {
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT) || 587,
-    secure: process.env.SMTP_SECURE === 'true',
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || `"Anshuman Sahu" <${process.env.SMTP_USER || 'toanshumansahu@gmail.com'}>`,
+    host: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
+    port: smtpPort,
+    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465,
+    user: smtpUser,
+    pass: smtpPass,
+    from: (process.env.SMTP_FROM || `"Anshuman Sahu" <${smtpUser || 'toanshumansahu@gmail.com'}>`).trim(),
   },
 
   // Notification Receiver
   notificationReceiverEmail:
-    process.env.NOTIFICATION_RECEIVER_EMAIL || 'toanshumansahu@gmail.com',
+    (process.env.NOTIFICATION_RECEIVER_EMAIL || 'toanshumansahu@gmail.com').trim(),
 
   // Rate Limiting
   rateLimit: {

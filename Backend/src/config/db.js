@@ -3,11 +3,13 @@ const mongoose = require('mongoose');
 const config = require('./env');
 const logger = require('../utils/logger');
 
-// Ensure reliable SRV record resolution across all local network DNS configurations
-try {
-  dns.setServers(['8.8.8.8', '1.1.1.1']);
-} catch {
-  // Ignore in restricted execution contexts
+// Ensure reliable SRV record resolution across restricted local DNS configurations
+if (!process.env.VERCEL) {
+  try {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+  } catch {
+    // Ignore in restricted execution contexts
+  }
 }
 
 let cachedPromise = null;

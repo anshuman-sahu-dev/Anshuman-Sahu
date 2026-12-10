@@ -10,13 +10,22 @@ const transporter = nodemailer.createTransport({
     user: config.smtp.user,
     pass: config.smtp.pass,
   },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
   tls: {
     rejectUnauthorized: config.nodeEnv === 'production',
   },
 });
 
-// Verify SMTP connection configuration if credentials are provided (skip in test mode)
-if (config.nodeEnv !== 'test' && config.smtp.user && config.smtp.pass && config.smtp.pass !== 'your_gmail_app_password_here') {
+// Verify SMTP connection configuration at startup for long-lived server processes
+if (
+  config.nodeEnv !== 'test' &&
+  !process.env.VERCEL &&
+  config.smtp.user &&
+  config.smtp.pass &&
+  config.smtp.pass !== 'your_gmail_app_password_here'
+) {
   transporter.verify((error) => {
     if (error) {
       logger.warn(`⚠️ SMTP Verification failed: ${error.message}. Emails will fail until valid credentials are provided.`);
@@ -24,8 +33,8 @@ if (config.nodeEnv !== 'test' && config.smtp.user && config.smtp.pass && config.
       logger.info('✅ SMTP Mailer is verified and ready to dispatch emails');
     }
   });
-} else if (config.nodeEnv !== 'test') {
-  logger.info('ℹ️ SMTP credentials not configured in environment. In mock/dev mode, emails will be logged.');
+} else if (config.nodeEnv !== 'test' && !process.env.VERCEL) {
+  logger.info('ℹ️ SMTP credentials not configured in environment. Emails will fail until valid credentials are provided.');
 }
 
 module.exports = transporter;

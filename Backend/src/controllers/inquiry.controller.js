@@ -1,4 +1,6 @@
 const crypto = require('crypto');
+const mongoose = require('mongoose');
+const connectDB = require('../config/db');
 const inquiryService = require('../services/inquiry.service');
 const apiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
@@ -17,6 +19,16 @@ const inquiryController = {
       if (_gotcha && _gotcha.trim() !== '') {
         logger.warn(`🍯 Honeypot trap triggered by IP: ${req.ip}. Dropping silently.`);
         return apiResponse.success(res, 200, 'Inquiry received.');
+      }
+
+      // Ensure database connection is active before querying (prevents 10s Mongoose buffering hang)
+      if (process.env.NODE_ENV !== 'test' && mongoose.connection.readyState !== 1) {
+        try {
+          await connectDB();
+        } catch (dbErr) {
+          logger.error('Database unavailable for inquiry submission:', dbErr.message);
+          throw new ApiError(503, 'Database service is temporarily unavailable. Please try again shortly.');
+        }
       }
 
       // Compute client metadata

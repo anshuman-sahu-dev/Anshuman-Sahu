@@ -231,7 +231,7 @@ function SuccessCard({ onReset, onClose }) {
 // ── Main Modal Component ──────────────────────────────────────────────────────
 export const HireMeModal = ({ isOpen, onClose }) => {
   const {
-    values, errors, touched, status, meta,
+    values, errors, touched, status, serverError, meta,
     handleChange, handleBlur, handleSubmit, reset,
   } = useHireMeForm();
 
@@ -384,8 +384,8 @@ export const HireMeModal = ({ isOpen, onClose }) => {
                         <AlertCircle size={18} className="text-red-500 mt-0.5 shrink-0" />
                         <p className="text-[13px] text-red-600 dark:text-red-400 leading-relaxed font-medium">
                           {status === 'rate-limited'
-                            ? 'Too many requests. Please wait a moment and try again.'
-                            : <>Something went wrong. Feel free to email me directly at{' '}
+                            ? (serverError || 'Too many requests. Please wait a moment and try again.')
+                            : <>{serverError || 'Something went wrong.'} Feel free to email me directly at{' '}
                                 <a href="mailto:toanshumansahu@gmail.com" className="underline font-bold hover:text-orange">
                                   toanshumansahu@gmail.com
                                 </a>

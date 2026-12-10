@@ -130,7 +130,7 @@ function SuccessCard({ onReset }) {
 // ── Main form component ───────────────────────────────────────────────────────
 export const HireMeForm = ({ hireMeSignal = 0 }) => {
   const {
-    values, errors, touched, status, meta,
+    values, errors, touched, status, serverError, meta,
     handleChange, handleBlur, handleSubmit, reset,
   } = useHireMeForm();
 
@@ -226,8 +226,8 @@ export const HireMeForm = ({ hireMeSignal = 0 }) => {
                   <AlertCircle size={17} className="text-red-500 mt-0.5 shrink-0" />
                   <p className="text-[13px] text-red-600 dark:text-red-400 leading-relaxed">
                     {status === 'rate-limited'
-                      ? 'Too many requests. Please wait a moment and try again.'
-                      : <>Something went wrong. Please try again or email me at{' '}
+                      ? (serverError || 'Too many requests. Please wait a moment and try again.')
+                      : <>{serverError || 'Something went wrong.'} Please try again or email me at{' '}
                           <a href="mailto:toanshumansahu@gmail.com" className="underline">
                             toanshumansahu@gmail.com
                           </a>

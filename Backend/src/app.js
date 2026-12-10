@@ -25,6 +25,7 @@ const allowedOrigins = Array.from(
       ...config.additionalAllowedOrigins,
       'http://localhost:5173',
       'http://localhost:3000',
+      'https://anshuman-sahu-portfolio.vercel.app',
       'https://anshumansahu.vercel.app',
       'https://anshuman-sahu.vercel.app',
     ]

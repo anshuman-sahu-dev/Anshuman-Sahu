@@ -31,7 +31,7 @@ describe('POST /api/v1/inquiries', () => {
   });
 
   it('should allow CORS preflight OPTIONS requests from local dev and Vercel frontend origins', async () => {
-    for (const origin of ['http://127.0.0.1:5173', 'https://anshuman-sahu.vercel.app']) {
+    for (const origin of ['http://127.0.0.1:5173', 'https://anshuman-sahu-portfolio.vercel.app']) {
       const res = await request(app)
         .options('/api/v1/inquiries')
         .set('Origin', origin)

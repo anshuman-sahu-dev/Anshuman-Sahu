@@ -14,6 +14,28 @@ if (!process.env.VERCEL) {
 
 let cachedPromise = null;
 
+const MONGO_OPTIONS = {
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 45000,
+};
+
+const connectWithDnsFallback = async () => {
+  try {
+    return await mongoose.connect(config.mongodbUri, MONGO_OPTIONS);
+  } catch (err) {
+    if (String(err?.message || '').includes('querySrv')) {
+      try {
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        return await mongoose.connect(config.mongodbUri, MONGO_OPTIONS);
+      } catch {
+        throw err;
+      }
+    }
+    throw err;
+  }
+};
+
 const connectDB = async () => {
   // Reuse existing connection if ready
   if (mongoose.connection.readyState === 1) {
@@ -25,11 +47,7 @@ const connectDB = async () => {
   }
 
   try {
-    cachedPromise = mongoose.connect(config.mongodbUri, {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
-      socketTimeoutMS: 45000,
-    });
+    cachedPromise = connectWithDnsFallback();
 
     const conn = await cachedPromise;
     logger.info(`✅ MongoDB Connected: ${conn.connection.host}/${conn.connection.name}`);
